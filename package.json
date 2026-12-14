@@ -1,0 +1,14 @@
+{
+  "name": "postman-newman-api-ci",
+  "version": "1.0.0",
+  "description": "Automated Postman Collection & Newman CLI API Testing Suite with HTML Extra Reports and GitHub Actions CI/CD",
+  "scripts": {
+    "test": "newman run collections/jsonplaceholder_api.postman_collection.json -e environments/prod.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export reports/newman-report.html"
+  },
+  "author": "Joel Pino",
+  "license": "MIT",
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
