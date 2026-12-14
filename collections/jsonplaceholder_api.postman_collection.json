@@ -1,0 +1,146 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-1111-2222-3333-444455556666",
+    "name": "REST API Automation — Users & Posts (Postman + Newman)",
+    "description": "Automated Postman collection validating REST endpoints, JSON contracts, response time SLAs and negative scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PM-01 | GET /users — List & Contract Validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response time meets SLA', function () {",
+              "  const maxMs = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxMs);",
+              "});",
+              "pm.test('Returns non-empty user array with valid contract', function () {",
+              "  const users = pm.response.json();",
+              "  pm.expect(users).to.be.an('array').and.have.lengthOf(10);",
+              "  pm.expect(users[0]).to.have.all.keys('id', 'name', 'username', 'email', 'address', 'phone', 'website', 'company');",
+              "  pm.environment.set('firstUserId', users[0].id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": ["{{baseUrl}}"],
+          "path": ["users"]
+        }
+      }
+    },
+    {
+      "name": "PM-02 | GET /users/{{firstUserId}} — Dynamic Chained Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('User ID matches chained variable and has valid email', function () {",
+              "  const user = pm.response.json();",
+              "  pm.expect(user.id).to.eql(Number(pm.environment.get('firstUserId')));",
+              "  pm.expect(user.email).to.include('@');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{firstUserId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "{{firstUserId}}"]
+        }
+      }
+    },
+    {
+      "name": "PM-03 | GET /users/999999 — Negative 404 Validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Body is an empty object', function () {",
+              "  pm.expect(pm.response.json()).to.eql({});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "999999"]
+        }
+      }
+    },
+    {
+      "name": "PM-04 | POST /posts — Create Resource",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Response echoes created payload with generated ID', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.title).to.eql('Newman CI Automated Post');",
+              "  pm.expect(body.userId).to.eql(1);",
+              "  pm.expect(body.id).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Newman CI Automated Post\",\n  \"body\": \"Validated automatically via Postman + Newman in GitHub Actions\",\n  \"userId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/posts",
+          "host": ["{{baseUrl}}"],
+          "path": ["posts"]
+        }
+      }
+    }
+  ]
+}
